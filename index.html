@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ケトジェニック かんたんカロリー計算アプリ｜無料で使えるPFCバランス計算</title>
+<meta name="description" content="ケトジェニックダイエット向けに、体重や目標体重から最適なPFCバランスを自動計算できる無料Webアプリ。鶏胸肉や卵など定番食材をワンクリック入力。">
+<meta name="keywords" content="ケトジェニック, カロリー計算, PFC, ダイエット, keto diet, keto計算機">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://github.com/yuk1234/keto-calculator.git">
+<meta property="og:title" content="ケトジェニック カロリー計算アプリ">
+<meta property="og:description" content="ケト生活に便利なPFC計算を無料で！">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://github.com/yuk1234/keto-calculator.git">
+<meta property="og:image" content="https://github.com/yuk1234/keto-calculator.git">
+
+  <style>
+    :root{--bg:#0f172a;--card:#111827;--muted:#334155;--text:#e5e7eb;--accent:#22d3ee;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+    *{box-sizing:border-box}
+    body{margin:0;padding:24px;background:linear-gradient(180deg,#0b1220,#0f172a);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial}
+    h1{font-size:28px;margin:0 0 12px;}
+    p.lead{color:#cbd5e1;margin:0 0 24px}
+    .tutorial{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px;margin:0 0 20px;font-size:14px;line-height:1.5}
+    .tutorial h2{margin:0 0 8px;font-size:16px;color:#22d3ee}
+    .grid{display:grid;grid-template-columns:1fr;gap:16px}
+    @media(min-width:900px){.grid{grid-template-columns:360px 1fr}}
+    .card{background:var(--card);border:1px solid #1f2937;border-radius:16px;padding:16px}
+    label{display:block;font-size:12px;color:#cbd5e1;margin:10px 0 6px}
+    input,select,button,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #1f2937;background:#0b1020;color:var(--text);}
+    input:focus,select:focus,button:focus{outline:2px solid var(--accent);} 
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .btn{cursor:pointer;transition:transform .02s ease;}
+    .btn:active{transform:scale(0.99)}
+    .primary{background:linear-gradient(90deg,#06b6d4,#22d3ee);border:none;color:#082f49;font-weight:700}
+    .ghost{background:transparent;border:1px dashed #334155}
+    .muted{font-size:12px;color:#94a3b8}
+    .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    .kpi .tile{background:#0b1020;border:1px solid #1f2937;border-radius:12px;padding:12px}
+    .tile h3{margin:0 0 6px;font-size:12px;color:#93c5fd}
+    .tile .val{font-size:20px;font-weight:800}
+    table{width:100%;border-collapse:collapse;border-radius:12px;overflow:hidden}
+    th,td{border-bottom:1px solid #1f2937;padding:10px;text-align:right}
+    th{background:#0b1020;color:#93c5fd;font-weight:600}
+    td:first-child, th:first-child{text-align:left}
+    tfoot td{font-weight:700}
+    .flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;border:1px solid #1f2937}
+    .ok{color:var(--ok);border-color:#14532d}
+    .warn{color:var(--warn);border-color:#7c4a03}
+    .bad{color:var(--bad);border-color:#7f1d1d}
+    .preset-buttons{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+    .preset-buttons button{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:12px;color:#e5e7eb;cursor:pointer}
+    .preset-buttons button:hover{background:#334155}
+  </style>
+</head>
+<body>
+  <h1>ケトジェニック・かんたんカロリー計算</h1>
+  <p class="lead">初心者向け：①体情報→目標カロリー＆マクロ自動計算 ②食事を入力→残量チェック。</p>
+
+  <div class="tutorial">
+    <h2>ケトジェニックの基本ルール</h2>
+    <ul>
+      <li>糖質（Net Carbs）は1日20g前後に抑える</li>
+      <li>タンパク質は体重1kgあたり1.2〜1.6gが目安（「現在体重」か「目標体重」で選択可能）</li>
+      <li>残りのカロリーは脂質で満たす</li>
+      <li>例：鶏肉・魚・卵・チーズ・アボカド・オリーブオイルが基本食材</li>
+    </ul>
+    <p>このアプリは上記ルールに基づいて、あなたの体重や活動量から最適な1日のカロリーとP/F/Cのバランスを自動計算します。</p>
+  </div>
+
+  <div class="grid">
+    <!-- 左：設定 -->
+    <section class="card" id="settings">
+      <h2 style="margin:0 0 8px">① 基本情報</h2>
+      <div class="row">
+        <div>
+          <label>性別</label>
+          <select id="sex">
+            <option value="female">女性</option>
+            <option value="male">男性</option>
+          </select>
+        </div>
+        <div>
+          <label>年齢</label>
+          <input type="number" id="age" min="10" max="100" value="28"/>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>身長 (cm)</label>
+          <input type="number" id="height" min="120" max="230" value="162"/>
+        </div>
+        <div>
+          <label>体重 (kg)</label>
+          <input type="number" id="weight" min="30" max="200" value="55"/>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>目標体重 (kg)</label>
+          <input type="number" id="targetWeight" min="30" max="200" value="50"/>
+        </div>
+        <div>
+          <label>タンパク質の基準</label>
+          <select id="proteinBasis">
+            <option value="target" selected>目標体重で計算</option>
+            <option value="current">現在体重で計算</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>活動レベル</label>
+          <select id="activity">
+            <option value="1.2">座りがち（1.2）</option>
+            <option value="1.375">やや活動的（1.375）</option>
+            <option value="1.55" selected>中程度（1.55）</option>
+            <option value="1.725">高い（1.725）</option>
+          </select>
+        </div>
+      </div>
+
+      <h2 style="margin:16px 0 8px">② 目標（カロリーとマクロ）</h2>
+      <div class="row">
+        <div>
+          <label>目標（増減）</label>
+          <select id="goal">
+            <option value="-0.20">減量 強め（-20%）</option>
+            <option value="-0.10" selected>減量 ゆるめ（-10%）</option>
+            <option value="0">維持（0%）</option>
+            <option value="0.10">増量（+10%）</option>
+          </select>
+        </div>
+        <div>
+          <label>タンパク質 (g/kg)</label>
+          <input type="number" id="proteinPerKg" step="0.1" value="1.6"/>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>ネット炭水化物 上限 (g/日)</label>
+          <input type="number" id="carbCap" value="20"/>
+        </div>
+        <div>
+          <label>手動カロリー（任意）</label>
+          <input type="number" id="manualCalories" placeholder="未入力なら自動" />
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" id="calc">目標を計算</button>
+        <button class="btn ghost" id="resetAll">すべてリセット</button>
+      </div>
+      <p class="muted" style="margin-top:10px">※BMRは Mifflin–St Jeor、TDEE = BMR × 活動係数。脂質は「目標カロリー −（P×4 + C×4）」で自動。</p>
+
+      <div class="kpi" style="margin-top:14px" id="kpis">
+        <div class="tile"><h3>目標カロリー</h3><div class="val" id="kcalTarget">–</div></div>
+        <div class="tile"><h3>P（g）</h3><div class="val" id="pTarget">–</div></div>
+        <div class="tile"><h3>Net C（g）</h3><div class="val" id="cTarget">–</div></div>
+        <div class="tile"><h3>F（g）</h3><div class="val" id="fTarget">–</div></div>
+      </div>
+    </section>
+
+    <!-- 右：食事入力 / 合計 -->
+    <section class="card">
+      <h2 style="margin:0 0 8px">③ 食事入力（1日の記録）</h2>
+      <div class="flex" style="margin-bottom:10px">
+        <button class="btn primary" id="addRow" style="width:auto">+ 食品を追加</button>
+        <button class="btn ghost" id="clearRows" style="width:auto">記録をクリア</button>
+      </div>
+
+      <div class="preset-buttons">
+        <button onclick="addPresetFood('鶏胸肉',100,{kcal:165,p:31,c:0,f:3.6})">鶏胸肉100g</button>
+        <button onclick="addPresetFood('ゆで卵(1個)',50,{kcal:151,p:12.3,c:0.7,f:10.3})">ゆで卵1個</button>
+        <button onclick="addPresetFood('アボカド(1個)',140,{kcal:187,p:2.5,c:1.0,f:18.7})">アボカド1個</button>
+        <button onclick="addPresetFood('オリーブオイル',15,{kcal:921,p:0,c:0,f:100})">オリーブ油15g</button>
+        <button onclick="addPresetFood('ブロッコリー',80,{kcal:33,p:4.3,c:1.0,f:0.4})">ブロッコリー80g</button>
+        <button onclick="addPresetFood('アーモンド(ひとつかみ)',20,{kcal:608,p:20.3,c:7.6,f:54.0})">アーモンド20g</button>
+      </div>
+
+      <div style="overflow:auto">
+        <table id="foods">
+          <thead>
+            <tr>
+              <th>食品名</th>
+              <th>食べた量 (g)</th>
+              <th>100gあたり kcal</th>
+              <th>100gあたり P</th>
+              <th>100gあたり Net C</th>
+              <th>100gあたり F</th>
+              <th>合計 kcal</th>
+              <th>合計 P</th>
+              <th>合計 Net C</th>
+              <th>合計 F</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="6">合計</td>
+              <td id="sumKcal">0</td>
+              <td id="sumP">0</td>
+              <td id="sumC">0</td>
+              <td id="sumF">0</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="kpi" style="margin-top:14px">
+        <div class="tile"><h3>残りカロリー</h3><div class="val" id="remKcal">–</div></div>
+        <div class="tile"><h3>残りP</h3><div class="val" id="remP">–</div></div>
+        <div class="tile"><h3>残りNet C</h3><div class="val" id="remC">–</div></div>
+        <div class="tile"><h3>残りF</h3><div class="val" id="remF">–</div></div>
+      </div>
+
+      <div style="margin-top:10px" id="statusLine" class="muted"></div>
+    </section>
+  </div>
+
+  <script>
+  'use strict';
+  // ---- helpers / state ----
+  const $ = (sel) => document.querySelector(sel);
+  const foodsTbody = document.querySelector('#foods tbody');
+
+  const state = {
+    targets: { kcal: 0, p: 0, c: 0, f: 0 },
+    foods: []
+  };
+
+  const save = () => localStorage.setItem('keto-mvp', JSON.stringify(state));
+  const load = () => {
+    try {
+      const raw = localStorage.getItem('keto-mvp');
+      if(!raw) return;
+      const data = JSON.parse(raw);
+      if (data.targets) state.targets = data.targets;
+      if (Array.isArray(data.foods)) state.foods = data.foods;
+    } catch(e){}
+  };
+
+  const fmt = (n) => (isFinite(n) ? (Math.round(n*10)/10).toString() : '–');
+
+  // ---- targets calc ----
+  function calcTargets(){
+    const sex = $('#sex').value;
+    const age = +$('#age').value;
+    const height = +$('#height').value;
+    const weight = +$('#weight').value;
+    const targetWeight = +$('#targetWeight').value || weight;
+    const act = +$('#activity').value;
+    const goal = +$('#goal').value;
+    const basis = ($('#proteinBasis') && $('#proteinBasis').value) || 'target';
+    const pPerKg = +$('#proteinPerKg').value || 1.6;
+    const carbCap = Math.max(0, +$('#carbCap').value || 20);
+    const manual = +$('#manualCalories').value || null;
+
+    const bmr = sex === 'male' ? (10*weight + 6.25*height - 5*age + 5)
+                               : (10*weight + 6.25*height - 5*age - 161);
+    const tdee = bmr * act;
+    const kcalTarget = manual ? manual : tdee * (1 + goal);
+
+    const usedWeight = (basis === 'target') ? targetWeight : weight;
+    const p = pPerKg * usedWeight; // g
+    const c = carbCap;             // g
+    let fCal = kcalTarget - (p*4 + c*4);
+    let f = fCal / 9;
+    if (f < 0){ f = 0; fCal = 0; }
+
+    state.targets = { kcal: kcalTarget, p, c, f };
+    renderTargets();
+    computeTotals();
+    save();
+  }
+
+  function renderTargets(){
+    $('#kcalTarget').textContent = fmt(state.targets.kcal);
+    $('#pTarget').textContent = fmt(state.targets.p);
+    $('#cTarget').textContent = fmt(state.targets.c);
+    $('#fTarget').textContent = fmt(state.targets.f);
+  }
+
+  // ---- foods table ----
+  function addRow(food){
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td><input placeholder="例: 鶏むね(皮なし)" value="${food?.name||''}"/></td>
+      <td><input type="number" min="0" value="${food?.grams||0}"/></td>
+      <td><input type="number" min="0" value="${food?.per100?.kcal ?? 165}"/></td>
+      <td><input type="number" min="0" step="0.1" value="${food?.per100?.p ?? 31}"/></td>
+      <td><input type="number" min="0" step="0.1" value="${food?.per100?.c ?? 0}"/></td>
+      <td><input type="number" min="0" step="0.1" value="${food?.per100?.f ?? 3.6}"/></td>
+      <td class="kcal">0</td>
+      <td class="p">0</td>
+      <td class="c">0</td>
+      <td class="f">0</td>
+      <td><button class="btn" style="width:auto">削除</button></td>
+    `;
+    foodsTbody.appendChild(row);
+    attachRowEvents(row);
+    computeRow(row);
+    computeTotals();
+    persistFromDOM();
+    return row;
+  }
+
+  function attachRowEvents(row){
+    const [nameEl, gramsEl, kcalEl, pEl, cEl, fEl] = row.querySelectorAll('input');
+    const delBtn = row.querySelector('button');
+    const onChange = () => { computeRow(row); computeTotals(); persistFromDOM(); };
+    [nameEl, gramsEl, kcalEl, pEl, cEl, fEl].forEach(el=> el.addEventListener('input', onChange));
+    delBtn.addEventListener('click', ()=>{ row.remove(); computeTotals(); persistFromDOM(); });
+  }
+
+  function computeRow(row){
+    const [nameEl, gramsEl, kcalEl, pEl, cEl, fEl] = row.querySelectorAll('input');
+    const grams = +gramsEl.value || 0;
+    const mul = grams / 100;
+    row.querySelector('.kcal').textContent = fmt((+kcalEl.value||0) * mul);
+    row.querySelector('.p').textContent    = fmt((+pEl.value||0) * mul);
+    row.querySelector('.c').textContent    = fmt((+cEl.value||0) * mul);
+    row.querySelector('.f').textContent    = fmt((+fEl.value||0) * mul);
+  }
+
+  function computeTotals(){
+    let sum = { kcal:0, p:0, c:0, f:0 };
+    foodsTbody.querySelectorAll('tr').forEach(tr=>{
+      computeRow(tr);
+      sum.kcal += parseFloat(tr.querySelector('.kcal').textContent) || 0;
+      sum.p    += parseFloat(tr.querySelector('.p').textContent) || 0;
+      sum.c    += parseFloat(tr.querySelector('.c').textContent) || 0;
+      sum.f    += parseFloat(tr.querySelector('.f').textContent) || 0;
+    });
+    $('#sumKcal').textContent = fmt(sum.kcal);
+    $('#sumP').textContent    = fmt(sum.p);
+    $('#sumC').textContent    = fmt(sum.c);
+    $('#sumF').textContent    = fmt(sum.f);
+
+    const rem = {
+      kcal: state.targets.kcal - sum.kcal,
+      p: state.targets.p - sum.p,
+      c: state.targets.c - sum.c,
+      f: state.targets.f - sum.f
+    };
+    $('#remKcal').textContent = fmt(rem.kcal);
+    $('#remP').textContent    = fmt(rem.p);
+    $('#remC').textContent    = fmt(rem.c);
+    $('#remF').textContent    = fmt(rem.f);
+
+    const badge = (label, val) => {
+      const cls = val < -5 ? 'bad' : (val < 0 ? 'warn' : 'ok');
+      return `<span class="badge ${cls}">${label} ${fmt(val)}</span>`;
+    };
+    $('#statusLine').innerHTML =
+      badge('kcal残', rem.kcal) + ' ' +
+      badge('P残', rem.p) + ' ' +
+      badge('NetC残', rem.c) + ' ' +
+      badge('F残', rem.f);
+  }
+
+  function persistFromDOM(){
+    const rows = [];
+    foodsTbody.querySelectorAll('tr').forEach(tr=>{
+      const [nameEl, gramsEl, kcalEl, pEl, cEl, fEl] = tr.querySelectorAll('input');
+      rows.push({
+        name: nameEl.value,
+        grams: +gramsEl.value || 0,
+        per100: {
+          kcal: +kcalEl.value || 0,
+          p: +pEl.value || 0,
+          c: +cEl.value || 0,
+          f: +fEl.value || 0,
+        }
+      });
+    });
+    state.foods = rows;
+    save();
+  }
+
+  function restoreToDOM(){
+    foodsTbody.innerHTML = '';
+    state.foods.forEach(addRow);
+  }
+
+  // ---- NEW: preset helper (fixes ReferenceError) ----
+  function addPresetFood(name, grams, per100){
+    // per100: {kcal,p,c,f} for 100g/base; grams = consumed grams
+    addRow({ name, grams, per100 });
+    computeTotals();
+    persistFromDOM();
+  }
+
+  // ---- events ----
+  $('#calc').addEventListener('click', calcTargets);
+  $('#addRow').addEventListener('click', ()=> addRow());
+  $('#clearRows').addEventListener('click', ()=>{ state.foods=[]; restoreToDOM(); computeTotals(); save();});
+  $('#resetAll').addEventListener('click', ()=>{ localStorage.removeItem('keto-mvp'); location.reload(); });
+
+  // ---- bootstrap ----
+  load();
+  renderTargets();
+  restoreToDOM();
+  computeTotals();
+
+  // ---- Self-tests (run only if no rows yet) ----
+  (function runSelfTests(){
+    if (foodsTbody.children.length > 0) return; // don't disturb user's data
+    const almost = (a,b,eps=0.2)=> Math.abs(a-b) <= eps;
+
+    // Test 1: addPresetFood adds a row and totals match
+    addPresetFood('TEST', 100, {kcal:100,p:10,c:1,f:1});
+    const t1k = parseFloat($('#sumKcal').textContent)||0;
+    const t1p = parseFloat($('#sumP').textContent)||0;
+    const t1c = parseFloat($('#sumC').textContent)||0;
+    const t1f = parseFloat($('#sumF').textContent)||0;
+    console.assert(almost(t1k,100), 'Test1 kcal sum should be 100');
+    console.assert(almost(t1p,10),  'Test1 protein sum should be 10');
+    console.assert(almost(t1c,1),   'Test1 net carb sum should be 1');
+    console.assert(almost(t1f,1),   'Test1 fat sum should be 1');
+
+    // Test 2: remaining macro reflects targets
+    state.targets = {kcal: 200, p: 20, c: 5, f: 10};
+    computeTotals();
+    const rK = parseFloat($('#remKcal').textContent)||0;
+    const rP = parseFloat($('#remP').textContent)||0;
+    const rC = parseFloat($('#remC').textContent)||0;
+    const rF = parseFloat($('#remF').textContent)||0;
+    console.assert(almost(rK, 100), 'Test2 rem kcal should be 100');
+    console.assert(almost(rP, 10),  'Test2 rem P should be 10');
+    console.assert(almost(rC, 4),   'Test2 rem C should be 4');
+    console.assert(almost(rF, 9),   'Test2 rem F should be 9');
+
+    // Cleanup to not affect user
+    state.foods = [];
+    restoreToDOM();
+    computeTotals();
+    save();
+  })();
+  </script>
+</body>
+</html>
